@@ -1,0 +1,789 @@
+/* ==========================================================================
+   v5 FUTURISTIC UI, CALL OVERLAY, STATUS TAP & MESSAGE LAUNCH ANIMATIONS
+   ========================================================================== */
+
+/* Elevated Futuristic Headers & Composer */
+.chat-header, .side-header {
+    background: linear-gradient(180deg, var(--bg-header) 0%, var(--bg-side) 100%);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+}
+
+.composer-bar {
+    background: linear-gradient(0deg, var(--bg-header) 0%, var(--bg-side) 100%);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.composer-input-wrap textarea {
+    transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+.composer-input-wrap textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.send-fab {
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+.send-fab:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 22px var(--accent-soft);
+}
+.send-fab:active {
+    transform: scale(0.9);
+}
+
+/* Futuristic Message Bubbles */
+.msg-row.out .msg-bubble {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.msg-row.in .msg-bubble {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Incoming Message Smooth Pop */
+.msg-row.in.msg-new {
+    animation: msgIncomingPop 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+@keyframes msgIncomingPop {
+    0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Outgoing Message Launched from Composer (FLIP Glide + Glow Trail) */
+.msg-row.msg-launching {
+    will-change: transform, opacity;
+    z-index: 15;
+}
+.msg-row.msg-launching .msg-bubble {
+    box-shadow: 0 0 26px var(--accent-soft), 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+/* Chat Item Futuristic Hover & Active Indicator */
+.chat-item {
+    position: relative;
+    transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.chat-item:hover {
+    transform: translateX(-3px);
+}
+html[dir="ltr"] .chat-item:hover {
+    transform: translateX(3px);
+}
+.chat-item.active {
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+html[dir="rtl"] .chat-item.active {
+    box-shadow: inset -3px 0 0 var(--accent);
+}
+
+/* Status Viewer Tap-to-Skip UX */
+.sv-body {
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.2s ease;
+}
+.sv-body:active {
+    opacity: 0.92;
+}
+.sv-tap-hint {
+    text-align: center;
+    padding: 10px 16px 18px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.58);
+    background: linear-gradient(0deg, rgba(0,0,0,0.65), transparent);
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   FUTURISTIC GLASSMORPHIC VOICE & VIDEO CALL OVERLAY
+   ========================================================================== */
+.call-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 25%, rgba(30, 58, 138, 0.45), rgba(6, 10, 18, 0.96) 70%);
+    overflow: hidden;
+    animation: fadeInCall 0.28s ease-out;
+}
+[data-theme="orange-dark"] .call-overlay,
+[data-theme="orange-light"] .call-overlay {
+    background: radial-gradient(circle at 50% 25%, rgba(194, 65, 12, 0.42), rgba(14, 9, 6, 0.96) 70%);
+}
+
+@keyframes fadeInCall {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.call-bg-glow {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: callGlowBreath 4s ease-in-out infinite alternate;
+}
+@keyframes callGlowBreath {
+    0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.6; }
+    100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+}
+
+.call-remote-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+.call-local-video {
+    position: absolute;
+    top: 20px;
+    inset-inline-end: 20px;
+    width: 112px;
+    height: 158px;
+    border-radius: 18px;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    z-index: 4;
+}
+
+.call-glass-card {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 390px;
+    padding: 32px 26px 28px;
+    border-radius: 32px;
+    background: rgba(17, 24, 39, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    text-align: center;
+    color: #ffffff;
+    animation: popIn 0.35s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.call-top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 26px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+    animation: blink 1.4s infinite;
+}
+
+.call-avatar-stage {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+}
+
+.call-orbit {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    pointer-events: none;
+}
+.call-orbit.orbit-1 {
+    inset: 6px;
+    opacity: 0.55;
+    border-style: dashed;
+    animation: orbitSpin 12s linear infinite;
+}
+.call-orbit.orbit-2 {
+    inset: -6px;
+    opacity: 0.25;
+    animation: pulseCall 2s ease-out infinite;
+}
+@keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.call-avatar-core {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.12);
+}
+
+.call-peer-name {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+}
+
+.call-status-text {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 6px;
+}
+
+.call-timer {
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-hover);
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+}
+
+.call-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    margin-top: 28px;
+}
+
+.call-btn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+.call-btn-wrap span {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.call-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: none;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, background 0.2s ease;
+}
+.call-btn:hover { transform: scale(1.08); filter: brightness(1.08); }
+.call-btn:active { transform: scale(0.92); }
+
+.call-btn.glass {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.call-btn.glass.toggled {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.call-btn.accept {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    box-shadow: 0 10px 28px rgba(34, 197, 94, 0.48);
+    animation: acceptPulse 1.5s infinite;
+}
+@keyframes acceptPulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    70% { box-shadow: 0 0 0 18px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.call-btn.reject,
+.call-btn.end {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 10px 28px rgba(239, 68, 68, 0.45);
+}
+
+/* ==========================================================================
+   PRO EXTRA MICRO-ANIMATIONS (Spring Panels, Typing Wave, Glass Shimmer)
+   ========================================================================== */
+.side-panel.active {
+    animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes panelReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.active-chat {
+    animation: chatStageIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes chatStageIn {
+    from { opacity: 0; transform: scale(0.985); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.chat-item {
+    animation: itemFadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes itemFadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.pill {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
+}
+.pill:active { transform: scale(0.93); }
+
+.settings-row-item:active {
+    transform: scale(0.985);
+}
+
+/* ==========================================================================
+   WHATSAPP-STYLE CONTEXT MENU, SWIPE-TO-REPLY, EDIT & FORWARD BADGES
+   ========================================================================== */
+.ctx-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 240;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.msg-ctx-menu {
+    position: fixed;
+    z-index: 250;
+    width: 224px;
+    background: var(--bg-side);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    animation: ctxPop 0.18s cubic-bezier(0.22, 1.2, 0.36, 1);
+    user-select: none;
+}
+@keyframes ctxPop {
+    from { opacity: 0; transform: scale(0.88); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.ctx-react-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 4px 6px;
+}
+.ctx-react-btn {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
+}
+.ctx-react-btn:hover { background: var(--bg-hover); transform: scale(1.22); }
+
+.ctx-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0 6px;
+}
+
+.ctx-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: start;
+    transition: background 0.14s;
+}
+.ctx-item:hover { background: var(--bg-hover); }
+.ctx-item.danger { color: var(--danger); }
+
+/* Edit Bar accent */
+.reply-bar.edit-bar {
+    border-inline-start-color: #f59e0b;
+}
+.reply-bar.edit-bar strong { color: #f59e0b; }
+
+/* Forwarded & Edited Badges inside Bubble */
+.msg-forwarded-tag {
+    font-size: 11.5px;
+    font-style: italic;
+    opacity: 0.78;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.msg-edited-tag {
+    font-size: 10.5px;
+    opacity: 0.75;
+    font-style: italic;
+}
+
+/* Swipe-to-Reply Visual Indicator */
+.msg-row {
+    touch-action: pan-y;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.msg-row.swiping {
+    transition: none;
+}
+.swipe-reply-hint {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) scale(0.7);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s, transform 0.15s;
+}
+.msg-row.out .swipe-reply-hint { inset-inline-end: -44px; }
+.msg-row.in .swipe-reply-hint { inset-inline-start: -44px; }
+.msg-row.swipe-ready .swipe-reply-hint {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.08);
+}
+
+/* ==========================================================================
+   v6 MONOCHROME THEME-ADAPTIVE ICONS & ANIMATED CHAT BACKGROUNDS
+   ========================================================================== */
+
+/* Dropdown Menu & Theme Option Icon Alignment */
+.dropdown-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.dropdown-menu button .svg-ico {
+    color: var(--text-sec);
+    transition: color 0.16s ease;
+}
+.dropdown-menu button:hover .svg-ico {
+    color: var(--accent);
+}
+
+.theme-opt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.theme-opt .svg-ico {
+    color: var(--text-sec);
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+.theme-opt.active .svg-ico {
+    color: var(--accent);
+    transform: scale(1.08);
+}
+.swatch-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.bar-title-ico {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Sleek Monochrome Context Menu Icons */
+.msg-ctx-menu {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+}
+.ctx-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+    flex-shrink: 0;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.ctx-item:hover .ctx-ico {
+    background: var(--accent);
+    color: #ffffff;
+    transform: scale(1.06);
+}
+.ctx-item.danger .ctx-ico {
+    background: rgba(248, 113, 113, 0.14);
+    color: var(--danger);
+}
+.ctx-item.danger:hover .ctx-ico {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+/* Quick Hover Action Bar Monochrome Polish */
+.msg-act-btn {
+    color: var(--text-sec);
+    display: grid;
+    place-items: center;
+    transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.msg-act-btn:hover {
+    color: var(--accent);
+    transform: scale(1.1);
+}
+.msg-act-btn.danger-act:hover {
+    color: var(--danger);
+}
+.msg-act-btn.starred-act {
+    color: var(--accent);
+}
+
+.msg-deleted {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.msg-meta .svg-ico.tiny {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+}
+.msg-forwarded-tag .svg-ico.tiny {
+    width: 13px;
+    height: 13px;
+}
+
+/* ==========================================================================
+   ANIMATED CHAT BACKGROUND STAGE (6 Styles + Pause Support)
+   ========================================================================== */
+.messages-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-chat);
+}
+
+.messages-stage .messages-area {
+    position: relative;
+    z-index: 2;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+.chat-bg-layer,
+.chat-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.chat-bg-canvas {
+    z-index: 1;
+}
+
+/* Style 1: Aurora Flowing Glow */
+.chat-bg-layer.wp-aurora::before,
+.chat-bg-layer.wp-aurora::after {
+    content: "";
+    position: absolute;
+    width: 68%;
+    height: 68%;
+    border-radius: 50%;
+    filter: blur(75px);
+    opacity: 0.42;
+    will-change: transform;
+}
+.chat-bg-layer.wp-aurora::before {
+    top: -18%;
+    inset-inline-start: -12%;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    animation: auroraDriftA 16s ease-in-out infinite alternate;
+}
+.chat-bg-layer.wp-aurora::after {
+    bottom: -20%;
+    inset-inline-end: -14%;
+    background: radial-gradient(circle, var(--accent-hover) 0%, transparent 72%);
+    opacity: 0.3;
+    animation: auroraDriftB 20s ease-in-out infinite alternate;
+}
+@keyframes auroraDriftA {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(18%, 16%, 0) scale(1.18); }
+}
+@keyframes auroraDriftB {
+    0% { transform: translate3d(0, 0, 0) scale(1.05); }
+    100% { transform: translate3d(-16%, -18%, 0) scale(0.92); }
+}
+
+/* Style 2: Cyber Grid (Smooth Drifting Geometric Mesh) */
+.chat-bg-layer.wp-grid {
+    background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 34px 34px;
+    animation: gridScroll 18s linear infinite;
+}
+.chat-bg-layer.wp-grid::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, var(--accent-soft), transparent 65%);
+}
+@keyframes gridScroll {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 34px 34px, 34px 34px; }
+}
+
+/* Style 3: Subtle Drifting Dots (Upgraded Doodle) */
+.chat-bg-layer.wp-doodle {
+    background-image: radial-gradient(var(--accent-soft) 1.6px, transparent 1.6px);
+    background-size: 24px 24px;
+    animation: dotsDrift 22s linear infinite;
+}
+@keyframes dotsDrift {
+    0% { background-position: 0 0; }
+    100% { background-position: 24px 24px; }
+}
+
+/* Style 4 & 5: Constellation / Bokeh subtle backdrop glow */
+.chat-bg-layer.wp-constellation,
+.chat-bg-layer.wp-bokeh {
+    background: radial-gradient(circle at 50% 20%, var(--accent-soft), transparent 68%);
+}
+
+/* Style 6: Calm Solid */
+.chat-bg-layer.wp-solid {
+    background: var(--bg-chat);
+}
+
+/* Paused state when user disables background animation in Settings */
+.chat-bg-layer.bg-paused,
+.chat-bg-layer.bg-paused::before,
+.chat-bg-layer.bg-paused::after {
+    animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   v7 FULLSCREEN STATUS COMPOSER, 3 MEDIA CHIPS & REAL CALL AUDIO/VIDEO
+   ========================================================================== */
+.modal-backdrop.modal-fullscreen-wrap {
+    padding: 0;
+}
+.modal-box.modal-fullscreen {
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    display: flex;
+    flex-direction: column;
+}
+.modal-box.modal-fullscreen .modal-body.status-fs-body {
+    flex: 1;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+}
+.status-fs-preview {
+    flex: 1;
+    min-height: 210px;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    border-radius: 22px;
+}
+.status-media-preview {
+    width: 100%;
+    max-height: 240px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.status-media-preview img,
+.status-media-preview video {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 14px;
+    object-fit: contain;
+}
+.status-media-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.status-media-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 10px;
+    border-radius: 14px;
+    background: var(--bg-input);
+    border: 1.5px solid var(--border);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.status-media-chip .svg-ico {
+    color: var(--accent);
+}
+.status-media-chip:hover,
+.status-media-chip.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: translateY(-1px);
+}
+.status-picked-label {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-sec);
+    min-height: 18px;
+}

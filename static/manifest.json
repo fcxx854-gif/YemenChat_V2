@@ -1,0 +1,10 @@
+{
+  "name": "وَصْل برو — Wasl Pro",
+  "short_name": "وَصْل",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090e17",
+  "theme_color": "#2563eb",
+  "dir": "rtl",
+  "lang": "ar"
+}

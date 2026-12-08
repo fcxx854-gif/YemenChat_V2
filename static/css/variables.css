@@ -1,0 +1,109 @@
+/* ==========================================================================
+   وَصْل v2 — تصميم حديث بألوان الأزرق والبرتقالي وخط عربي واضح وتوافق كامل للجوال
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap');
+
+/* 1. BLUE DARK (Default) */
+:root, [data-theme="blue-dark"] {
+    --bg-app: #090e17;
+    --bg-rail: #0f172a;
+    --bg-side: #111827;
+    --bg-header: #162033;
+    --bg-input: #1e293b;
+    --bg-hover: #1b263b;
+    --bg-active: #1e3a5f;
+    --bg-chat: #0b1120;
+    --bubble-out: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    --bubble-out-text: #ffffff;
+    --bubble-in: #1e293b;
+    --bubble-sys: #162033;
+
+    --text-main: #f1f5f9;
+    --text-sec: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --tick-read: #7dd3fc;
+    --danger: #f87171;
+    --border: rgba(148, 163, 184, 0.14);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* 2. ORANGE DARK */
+[data-theme="orange-dark"] {
+    --bg-app: #120d0a;
+    --bg-rail: #1c130e;
+    --bg-side: #18110d;
+    --bg-header: #241913;
+    --bg-input: #2c1f17;
+    --bg-hover: #291c14;
+    --bg-active: #3f2616;
+    --bg-chat: #110c09;
+    --bubble-out: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    --bubble-out-text: #ffffff;
+    --bubble-in: #261b14;
+    --bubble-sys: #221710;
+
+    --text-main: #fff7ed;
+    --text-sec: #c2a896;
+    --accent: #f97316;
+    --accent-hover: #fb923c;
+    --accent-soft: rgba(249, 115, 22, 0.18);
+    --tick-read: #fed7aa;
+    --danger: #f87171;
+    --border: rgba(251, 146, 60, 0.16);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* 3. BLUE LIGHT */
+[data-theme="blue-light"] {
+    --bg-app: #e2e8f0;
+    --bg-rail: #f8fafc;
+    --bg-side: #ffffff;
+    --bg-header: #f1f5f9;
+    --bg-input: #ffffff;
+    --bg-hover: #f1f5f9;
+    --bg-active: #dbeafe;
+    --bg-chat: #eef2f7;
+    --bubble-out: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    --bubble-out-text: #ffffff;
+    --bubble-in: #ffffff;
+    --bubble-sys: #ffffff;
+
+    --text-main: #0f172a;
+    --text-sec: #475569;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --tick-read: #bae6fd;
+    --danger: #dc2626;
+    --border: rgba(15, 23, 42, 0.1);
+    --shadow: 0 14px 32px rgba(15, 23, 42, 0.1);
+}
+
+/* 4. ORANGE LIGHT */
+[data-theme="orange-light"] {
+    --bg-app: #f5ebe0;
+    --bg-rail: #fffbf7;
+    --bg-side: #ffffff;
+    --bg-header: #fff4ea;
+    --bg-input: #ffffff;
+    --bg-hover: #fff3e6;
+    --bg-active: #ffedd5;
+    --bg-chat: #faf3ec;
+    --bubble-out: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    --bubble-out-text: #ffffff;
+    --bubble-in: #ffffff;
+    --bubble-sys: #ffffff;
+
+    --text-main: #1c1917;
+    --text-sec: #6b5b4e;
+    --accent: #ea580c;
+    --accent-hover: #c2410c;
+    --accent-soft: rgba(234, 88, 12, 0.12);
+    --tick-read: #ffedd5;
+    --danger: #dc2626;
+    --border: rgba(124, 45, 18, 0.12);
+    --shadow: 0 14px 32px rgba(124, 45, 18, 0.1);
+}

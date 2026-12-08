@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="orange-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>وَصْل — تطبيق المراسلة الفوري</title>
+    <link rel="manifest" href="./static/manifest.json">
+    <link rel="stylesheet" href="./static/css/variables.css">
+    <link rel="stylesheet" href="./static/css/layout.css">
+    <link rel="stylesheet" href="./static/css/animations.css">
+</head>
+<body>
+
+    <!-- =================================================================
+         AUTH SCREEN (Username + Password with Show/Hide Toggle)
+         ================================================================= -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="auth-logo"><svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+                <h1>وَصْـل</h1>
+                <p data-i18n="auth_sub">مراسلة فورية، حالات، ومجموعات — بالمعرّف وكلمة المرور فقط</p>
+            </div>
+
+            <div class="auth-tabs" id="authTabs">
+                <div class="auth-glider" id="authGlider"></div>
+                <button type="button" class="auth-tab active" data-mode="login" data-i18n="login">تسجيل الدخول</button>
+                <button type="button" class="auth-tab" data-mode="register" data-i18n="register">حساب جديد</button>
+            </div>
+
+            <form id="authForm" class="auth-form" autocomplete="off">
+                <div class="field-group" id="displayNameGroup" style="display:none;">
+                    <label for="authDisplayName" data-i18n="display_name">الاسم الظاهر</label>
+                    <input type="text" id="authDisplayName" class="wa-input" dir="auto" autocomplete="off" placeholder="مثال: أحمد اليماني">
+                </div>
+
+                <div class="field-group">
+                    <label for="authUsername" data-i18n="username">المعرّف (@username)</label>
+                    <div class="input-icon-wrap ltr-wrap">
+                        <span class="input-prefix">@</span>
+                        <input type="text" id="authUsername" placeholder="username" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="authPassword" data-i18n="password">كلمة المرور</label>
+                    <div class="input-icon-wrap">
+                        <input type="password" id="authPassword" placeholder="••••••••" autocomplete="new-password" autocapitalize="none" autocorrect="off" required>
+                        <button type="button" class="eye-toggle-btn" id="togglePasswordBtn" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                </div>
+
+                <div id="authError" class="auth-error"></div>
+
+                <button type="submit" class="btn-primary-wa" id="authSubmitBtn" data-i18n="login_btn">دخول إلى وَصْل</button>
+            </form>
+
+            <div class="auth-footer">
+                <button type="button" class="text-btn" id="authLangToggle">🌐 English / العربية</button>
+                <button type="button" class="text-btn" id="authThemeToggle">🎨 أزرق / برتقالي</button>
+            </div>
+
+            <div style="margin-top:12px;text-align:center;">
+                <button type="button" id="openCloudModalBtn" class="mini-btn" style="width:100%;justify-content:center;font-size:12.5px;opacity:0.92;">
+                    <span id="cloudStatusLabel">☁️ إعداد السيرفر السحابي</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="cloudConfigModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>☁️ ربط السيرفر السحابي (Firebase)</h3>
+                <button class="circle-btn sm close-modal">✕</button>
+            </div>
+            <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+                <p style="margin:0;font-size:13px;color:var(--text-sec);line-height:1.6;">
+                    لحفظ الحسابات والرسائل بين جميع الأجهزة على GitHub Pages، الصق رابط <strong>Firebase Realtime Database</strong> هنا (أو ضعه في ملف <code>static/js/firebase_config.js</code> ليعمل تلقائياً لكل أصدقائك):
+                </p>
+                <input type="url" id="cloudDbUrlInput" class="wa-input" dir="ltr" placeholder="https://your-app-default-rtdb.firebaseio.com">
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-primary-wa" id="saveCloudDbBtn" style="flex:1;">حفظ والاتصال</button>
+                    <button type="button" class="mini-btn" id="clearCloudDbBtn">الوضع المحلي</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MAIN APPLICATION SHELL
+         ================================================================= -->
+    <div id="appShell" class="app-shell hidden">
+        <!-- 4-Tab Sleek Navigation Rail (Desktop: Side | Mobile: Bottom Bar) -->
+        <aside class="nav-rail">
+            <div class="rail-top">
+                <button class="rail-btn active" data-panel="chats" title="الدردشات">
+                    <span class="rail-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                    <span class="rail-lbl" data-i18n="chats">الدردشات</span>
+                    <span class="rail-badge hidden" id="totalUnreadBadge">0</span>
+                </button>
+                <button class="rail-btn" data-panel="status" title="الحالات">
+                    <span class="rail-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 5"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+                    <span class="rail-lbl" data-i18n="status">الحالات</span>
+                </button>
+                <button class="rail-btn" data-panel="starred" title="المميزة">
+                    <span class="rail-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                    <span class="rail-lbl" data-i18n="starred_short">المميزة</span>
+                </button>
+                <button class="rail-btn" data-panel="settings" title="الإعدادات">
+                    <span class="rail-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                    <span class="rail-lbl" data-i18n="settings_title">الإعدادات</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Pane -->
+        <aside class="sidebar" id="sidebarPane">
+            <!-- PANEL 1: CHATS LIST -->
+            <div class="side-panel active" id="panel-chats">
+                <header class="side-header">
+                    <h2 data-i18n="chats">الدردشات</h2>
+                    <div class="header-actions">
+                        <button class="action-pill-btn" id="openNewChatBtn" title="محادثة جديدة بالمعرف">
+                            <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span data-i18n="new_chat_btn">محادثة</span>
+                        </button>
+                        <button class="circle-btn" id="openNewGroupBtn" title="مجموعة جديدة"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+                    </div>
+                </header>
+
+                <div class="search-box-wrap">
+                    <div class="search-box">
+                        <span class="search-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                        <input type="search" id="chatSearchInput" dir="auto" autocomplete="off" data-lpignore="true" data-i18n-placeholder="search_chats" placeholder="ابحث في الدردشات أو المعرّفات...">
+                    </div>
+                </div>
+
+                <div class="filter-pills" id="chatFilterPills">
+                    <button class="pill active" data-filter="all" data-i18n="filter_all">الكل</button>
+                    <button class="pill" data-filter="unread" data-i18n="filter_unread">غير مقروءة</button>
+                    <button class="pill" data-filter="groups" data-i18n="filter_groups">المجموعات</button>
+                    <button class="pill" data-filter="archived" data-i18n="filter_archived">المؤرشفة</button>
+                </div>
+
+                <div class="chat-list" id="chatList"></div>
+            </div>
+
+            <!-- PANEL 2: STATUS / STORIES -->
+            <div class="side-panel" id="panel-status">
+                <header class="side-header">
+                    <h2 data-i18n="status">الحالات</h2>
+                    <div class="header-actions">
+                        <button class="action-pill-btn" id="openNewStatusBtn">
+                            <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span data-i18n="add_btn">إضافة</span>
+                        </button>
+                    </div>
+                </header>
+                <div class="panel-scroll">
+                    <div class="status-my-card" id="addStatusQuickCard">
+                        <div class="avatar md" id="statusMyAvatar"></div>
+                        <div class="status-meta">
+                            <strong data-i18n="my_status">حالتي</strong>
+                            <span data-i18n="add_status_hint">انقر لإضافة حالة نصية أو صورة (24 ساعة)</span>
+                        </div>
+                        <span class="plus-badge">+</span>
+                    </div>
+                    <div class="section-divider" data-i18n="recent_updates">التحديثات الأخيرة</div>
+                    <div id="statusesList"></div>
+                </div>
+            </div>
+
+            <!-- PANEL 3: STARRED MESSAGES -->
+            <div class="side-panel" id="panel-starred">
+                <header class="side-header">
+                    <h2 data-i18n="starred">الرسائل المميزة</h2>
+                </header>
+                <div class="panel-scroll" id="starredList"></div>
+            </div>
+
+            <!-- PANEL 4: UNIFIED SETTINGS (Rows + Sub-views for Profile, Themes, Preferences, Storage) -->
+            <div class="side-panel" id="panel-settings">
+                <!-- MAIN SETTINGS MENU -->
+                <div class="settings-screen active" id="settingsMain">
+                    <header class="side-header">
+                        <h2 data-i18n="settings_title">الإعدادات</h2>
+                    </header>
+                    <div class="panel-scroll settings-scroll">
+                        <!-- Profile Summary Row -->
+                        <div class="settings-profile-banner" data-open-sub="sub-profile">
+                            <div class="avatar md" id="settingsBannerAvatar"></div>
+                            <div class="spb-info">
+                                <strong id="settingsBannerName">الاسم</strong>
+                                <span id="settingsBannerBio">الأخبار...</span>
+                                <small id="settingsBannerUser" dir="ltr">@username</small>
+                            </div>
+                            <span class="row-chevron">‹</span>
+                        </div>
+
+                        <!-- Grouped Rows -->
+                        <div class="settings-group">
+                            <button class="settings-row-item" data-open-sub="sub-profile">
+                                <span class="row-icon-box blue"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                                <div class="row-text">
+                                    <strong data-i18n="profile">الملف الشخصي</strong>
+                                    <small data-i18n="profile_row_sub">الاسم، الصورة، الأخبار، ونسخ المعرّف</small>
+                                </div>
+                                <span class="row-chevron">‹</span>
+                            </button>
+
+                            <button class="settings-row-item" data-open-sub="sub-themes">
+                                <span class="row-icon-box orange"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
+                                <div class="row-text">
+                                    <strong data-i18n="themes_row_title">المظهر والثيمات</strong>
+                                    <small data-i18n="themes_row_sub">الأزرق، البرتقالي، وخلفيات المحادثة</small>
+                                </div>
+                                <span class="row-chevron">‹</span>
+                            </button>
+
+                            <button class="settings-row-item" data-open-sub="sub-prefs">
+                                <span class="row-icon-box teal"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+                                <div class="row-text">
+                                    <strong data-i18n="prefs_row_title">الإشعارات، الأصوات واللغة</strong>
+                                    <small data-i18n="prefs_row_sub">التنبيهات الفورية وتبديل العربية والإنجليزية</small>
+                                </div>
+                                <span class="row-chevron">‹</span>
+                            </button>
+
+                            <button class="settings-row-item" data-open-sub="sub-storage">
+                                <span class="row-icon-box purple"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+                                <div class="row-text">
+                                    <strong data-i18n="storage_row_title">التخزين المحلي للمحادثات</strong>
+                                    <small id="cacheSizeLabel">حفظ تلقائي لفتح سريع بدون تحميل</small>
+                                </div>
+                                <span class="row-chevron">‹</span>
+                            </button>
+                        </div>
+
+                        <div class="settings-group">
+                            <button class="settings-row-item danger-row" id="logoutBtn">
+                                <span class="row-icon-box red"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                                <div class="row-text">
+                                    <strong data-i18n="logout">تسجيل الخروج</strong>
+                                    <small data-i18n="logout_sub">الخروج من حسابك على هذا الجهاز</small>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW 1: PROFILE EDITOR -->
+                <div class="settings-screen" id="sub-profile">
+                    <header class="side-header">
+                        <div class="sub-head-left">
+                            <button class="circle-btn sm settings-back-btn">→</button>
+                            <h2 data-i18n="profile">الملف الشخصي</h2>
+                        </div>
+                    </header>
+                    <div class="panel-scroll profile-scroll">
+                        <div class="profile-avatar-section">
+                            <div class="avatar xl" id="profileBigAvatar"></div>
+                            <label class="upload-avatar-btn" for="avatarFileInput" data-i18n="change_photo">📷 تغيير الصورة</label>
+                            <input type="file" id="avatarFileInput" accept="image/*" hidden>
+                        </div>
+
+                        <div class="profile-block">
+                            <label data-i18n="your_username">معرّفك الخاص</label>
+                            <div class="username-copy-row">
+                                <span id="profileUsernameText" dir="ltr">@user</span>
+                                <button class="mini-btn" id="copyUsernameBtn" data-i18n="copy">نسخ</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-block">
+                            <label data-i18n="display_name">الاسم الظاهر</label>
+                            <input type="text" id="profileNameInput" class="wa-input" dir="auto" autocomplete="off">
+                        </div>
+
+                        <div class="profile-block">
+                            <label data-i18n="bio">الأخبار (النبذة)</label>
+                            <textarea id="profileBioInput" class="wa-input" dir="auto" rows="3"></textarea>
+                        </div>
+
+                        <button class="btn-primary-wa" id="saveProfileBtn" data-i18n="save_profile">حفظ التعديلات</button>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW 2: THEMES & WALLPAPERS -->
+                <div class="settings-screen" id="sub-themes">
+                    <header class="side-header">
+                        <div class="sub-head-left">
+                            <button class="circle-btn sm settings-back-btn">→</button>
+                            <h2 data-i18n="themes_row_title">المظهر والثيمات</h2>
+                        </div>
+                    </header>
+                    <div class="panel-scroll settings-scroll">
+                        <div class="setting-card">
+                            <h4 data-i18n="theme_label">المظهر (الأزرق والبرتقالي)</h4>
+                            <div class="theme-grid two-col" id="themeSelector">
+                                <button class="theme-opt" data-theme="blue-dark"><span class="swatch-dot" style="background:#3b82f6"></span> أزرق داكن</button>
+                                <button class="theme-opt active" data-theme="orange-dark"><span class="swatch-dot" style="background:#f97316"></span> برتقالي داكن</button>
+                                <button class="theme-opt" data-theme="blue-light"><span class="swatch-dot" style="background:#60a5fa"></span> أزرق فاتح</button>
+                                <button class="theme-opt" data-theme="orange-light"><span class="swatch-dot" style="background:#fb923c"></span> برتقالي فاتح</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-card">
+                            <h4 data-i18n="wallpaper_label">شكل وأنيميشن خلفية المحادثة</h4>
+                            <div class="theme-grid two-col" id="wallpaperSelector">
+                                <button class="theme-opt" data-wp="aurora">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-4 5-4 7 0s5 4 7 0 5-4 6-1"/><path d="M2 17c2-4 5-4 7 0s5 4 7 0 5-4 6-1"/></svg>
+                                    شفق متحرك
+                                </button>
+                                <button class="theme-opt active" data-wp="constellation">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><line x1="6.8" y1="6.3" x2="17" y2="6.9"/><line x1="6.2" y1="7.7" x2="10.8" y2="16.3"/><line x1="17.8" y1="8.7" x2="13.2" y2="16.3"/></svg>
+                                    نجوم وشبكة
+                                </button>
+                                <button class="theme-opt" data-wp="grid">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                                    شبكة رقمية
+                                </button>
+                                <button class="theme-opt" data-wp="bokeh">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="9" r="3"/><circle cx="15" cy="17" r="2"/></svg>
+                                    فقاعات ضوئية
+                                </button>
+                                <button class="theme-opt" data-wp="doodle">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="18" cy="18" r="1"/></svg>
+                                    نقاط ناعمة
+                                </button>
+                                <button class="theme-opt" data-wp="solid">
+                                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+                                    هادئ صامت
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="setting-card setting-row">
+                            <div>
+                                <h4>حركة خلفية المحادثة (الأنيميشن)</h4>
+                                <small>إيقاف الحركة يثبّت الخلفية ويوفر البطارية</small>
+                            </div>
+                            <input type="checkbox" id="bgAnimToggle" class="wa-switch" checked>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW 3: NOTIFICATIONS, SOUNDS & LANGUAGE -->
+                <div class="settings-screen" id="sub-prefs">
+                    <header class="side-header">
+                        <div class="sub-head-left">
+                            <button class="circle-btn sm settings-back-btn">→</button>
+                            <h2 data-i18n="prefs_row_title">الإشعارات واللغة</h2>
+                        </div>
+                    </header>
+                    <div class="panel-scroll settings-scroll">
+                        <div class="setting-card">
+                            <h4 data-i18n="language_label">لغة الواجهة</h4>
+                            <div class="theme-grid two-col" id="langSelector">
+                                <button class="theme-opt active" data-lang="ar">العربية</button>
+                                <button class="theme-opt" data-lang="en">English</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-card setting-row">
+                            <div>
+                                <h4 data-i18n="sounds_label">أصوات الإرسال والاستقبال</h4>
+                                <small data-i18n="sounds_sub">تفعيل التنبيهات الصوتية الفورية</small>
+                            </div>
+                            <input type="checkbox" id="soundSettingToggle" class="wa-switch" checked>
+                        </div>
+
+                        <div class="setting-card setting-row">
+                            <div>
+                                <h4>إشعارات الرسائل الجديدة</h4>
+                                <small>إظهار إشعار على الهاتف عند وصول رسالة</small>
+                            </div>
+                            <button class="mini-btn" id="enableNotifBtn">تفعيل</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW 4: LOCAL STORAGE & CACHE -->
+                <div class="settings-screen" id="sub-storage">
+                    <header class="side-header">
+                        <div class="sub-head-left">
+                            <button class="circle-btn sm settings-back-btn">→</button>
+                            <h2 data-i18n="storage_row_title">التخزين المحلي</h2>
+                        </div>
+                    </header>
+                    <div class="panel-scroll settings-scroll">
+                        <div class="setting-card">
+                            <h4>حفظ المحادثات تلقائياً على جهازك</h4>
+                            <p style="font-size:13.5px; color:var(--text-sec); margin-bottom:14px;">
+                                يقوم «وَصْل» بحفظ قائمة محادثاتك وآخر الرسائل محلياً ليفتح التطبيق فوراً بدون انتظار التحميل في كل مرة، ثم يحدّث الجديد في الخلفية.
+                            </p>
+                            <div class="username-copy-row" style="margin-bottom:14px;">
+                                <span>حجم البيانات المحفوظة</span>
+                                <strong id="storageUsedText" dir="ltr">0 KB</strong>
+                            </div>
+                            <button class="btn-danger-outline" id="clearCacheBtn">مسح الذاكرة المؤقتة المحلية</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Stage -->
+        <main class="chat-main" id="chatMain">
+            <div class="welcome-view" id="welcomeView">
+                <div class="welcome-inner">
+                    <div class="welcome-icon"><svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+                    <h2>وَصْـل — Wasl Chat</h2>
+                    <p data-i18n="welcome_desc">تواصل مع أصدقائك فوراً بالمعرّف فقط، شارك الصور والفيديو والرسائل الصوتية والحالات بتصميم سريع وسلس.</p>
+                    <button class="btn-primary-wa" id="welcomeStartChatBtn" data-i18n="start_new_chat">➕ ابدأ محادثة جديدة بالمعرّف</button>
+                    <div class="welcome-lock">🔒 <span data-i18n="secure_note">حسابك محمي بكلمة مرور مشفّرة (PBKDF2-SHA256)</span></div>
+                </div>
+            </div>
+
+            <div class="active-chat hidden" id="activeChatView">
+                <header class="chat-header">
+                    <div class="chat-header-left">
+                        <button class="circle-btn mobile-only" id="mobileBackBtn" title="رجوع">→</button>
+                        <div class="avatar md clickable" id="chatHeaderAvatar"></div>
+                        <div class="chat-header-info clickable" id="openChatInfoBtn">
+                            <h3 id="chatHeaderTitle">الاسم</h3>
+                            <span id="chatHeaderStatus" class="status-text">متصل الآن</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-header-actions">
+                        <button class="circle-btn" id="voiceCallBtn" title="مكالمة صوتية"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+                        <button class="circle-btn" id="videoCallBtn" title="مكالمة فيديو"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></button>
+                        <button class="circle-btn" id="toggleInChatSearchBtn" title="بحث في المحادثة"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                        <div class="dropdown-wrap">
+                            <button class="circle-btn" id="chatMenuBtn" title="خيارات المحادثة">⋮</button>
+                            <div class="dropdown-menu hidden" id="chatMenuDropdown">
+                                <button data-chat-action="info"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>معلومات المحادثة</span></button>
+                                <button data-chat-action="pin"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span>تثبيت / إلغاء التثبيت</span></button>
+                                <button data-chat-action="mute"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>كتم / إلغاء الكتم</span></button>
+                                <button data-chat-action="archive"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>أرشفة / إلغاء الأرشفة</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="inchat-search hidden" id="inChatSearchBar">
+                    <input type="search" id="inChatSearchInput" dir="auto" autocomplete="off" data-lpignore="true" placeholder="ابحث داخل هذه المحادثة...">
+                    <button class="mini-btn" id="closeInChatSearchBtn">✕</button>
+                </div>
+
+                <div class="messages-stage" id="messagesStage">
+                    <div class="chat-bg-layer wp-constellation" id="chatBgLayer"></div>
+                    <canvas class="chat-bg-canvas hidden" id="chatBgCanvas"></canvas>
+                    <div class="messages-area" id="messagesArea"></div>
+                </div>
+
+                <div class="reply-bar hidden" id="replyBar">
+                    <div class="reply-bar-content">
+                        <strong id="replySenderName">المرسل</strong>
+                        <span id="replyTextPreview">نص الرسالة...</span>
+                    </div>
+                    <button class="circle-btn sm" id="cancelReplyBtn">✕</button>
+                </div>
+
+                <div class="reply-bar edit-bar hidden" id="editBar">
+                    <div class="reply-bar-content">
+                        <strong class="bar-title-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل الرسالة</strong>
+                        <span id="editTextPreview">...</span>
+                    </div>
+                    <button class="circle-btn sm" id="cancelEditBtn">✕</button>
+                </div>
+
+                <div class="emoji-popover hidden" id="emojiPopover"></div>
+
+                <!-- Anti-Autofill Composer (Eliminates mobile black key/visa/location bar) -->
+                <footer class="composer-bar">
+                    <button class="circle-btn" id="emojiBtn" title="إيموجي"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
+                    <label class="circle-btn" for="mediaFileInput" title="إرفاق صورة أو فيديو أو ملف"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></label>
+                    <input type="file" id="mediaFileInput" hidden>
+
+                    <div class="composer-input-wrap" id="composerInputWrap">
+                        <textarea id="messageInput" rows="1" name="wasl_composer_msg" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" enterkeyhint="send" data-i18n-placeholder="type_message" placeholder="اكتب رسالة..."></textarea>
+                    </div>
+
+                    <div class="recording-bar hidden" id="recordingBar">
+                        <span class="rec-dot"></span>
+                        <span id="recTimer">00:00</span>
+                        <button class="mini-btn danger" id="cancelRecBtn">إلغاء</button>
+                    </div>
+
+                    <button class="send-fab" id="micOrSendBtn" title="تسجيل صوتي / إرسال"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-backdrop hidden" id="newChatModal">
+        <div class="modal-box modal-wide">
+            <div class="modal-head">
+                <div>
+                    <h3 data-i18n="new_chat_title">محادثة جديدة بالمعرّف</h3>
+                    <small class="modal-sub" data-i18n="new_chat_sub">أدخل معرّف صديقك أو اختره من القائمة بالأسفل</small>
+                </div>
+                <button class="circle-btn sm close-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-icon-wrap ltr-wrap large-input">
+                    <span class="input-prefix">@</span>
+                    <input type="search" id="newChatUsernameInput" autocomplete="off" data-lpignore="true" placeholder="اكتب المعرّف هنا للبحث..." dir="ltr">
+                </div>
+                <div id="newChatError" class="auth-error"></div>
+                <div class="modal-list-title" data-i18n="suggested_users">المستخدمون المتاحون</div>
+                <div class="user-search-results" id="userSearchResults"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn-primary-wa" id="confirmNewChatBtn" data-i18n="start_chat">بدء المحادثة الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="newGroupModal">
+        <div class="modal-box modal-wide">
+            <div class="modal-head">
+                <h3 data-i18n="new_group_title">إنشاء مجموعة جديدة</h3>
+                <button class="circle-btn sm close-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-group">
+                    <label data-i18n="group_name">اسم المجموعة</label>
+                    <input type="text" id="groupNameInput" class="wa-input" dir="auto" autocomplete="off" placeholder="مثال: فريق البرمجة">
+                </div>
+                <div class="field-group">
+                    <label data-i18n="group_desc">وصف المجموعة (اختياري)</label>
+                    <input type="text" id="groupDescInput" class="wa-input" dir="auto" autocomplete="off" placeholder="وصف مختصر...">
+                </div>
+                <div class="field-group">
+                    <label data-i18n="group_members">معرّفات الأعضاء (افصل بينهم بفاصلة)</label>
+                    <input type="text" id="groupMembersInput" class="wa-input" dir="ltr" autocomplete="off" placeholder="ali, omar, sara">
+                </div>
+                <div id="newGroupError" class="auth-error"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn-primary-wa" id="confirmNewGroupBtn" data-i18n="create_group">إنشاء المجموعة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="chatInfoModal">
+        <div class="modal-box modal-wide">
+            <div class="modal-head">
+                <h3 id="chatInfoHeading">معلومات المحادثة</h3>
+                <button class="circle-btn sm close-modal">✕</button>
+            </div>
+            <div class="modal-body" id="chatInfoBody"></div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop modal-fullscreen-wrap hidden" id="newStatusModal">
+        <div class="modal-box modal-fullscreen">
+            <div class="modal-head">
+                <h3 data-i18n="add_status">إضافة حالة جديدة (24 ساعة)</h3>
+                <button class="circle-btn sm close-modal">✕</button>
+            </div>
+            <div class="modal-body status-fs-body">
+                <div class="status-preview-box status-fs-preview" id="statusPreviewBox" style="background:#c2410c;">
+                    <textarea id="statusTextInput" dir="auto" placeholder="اكتب حالتك هنا..."></textarea>
+                    <div class="status-media-preview hidden" id="statusMediaPreview"></div>
+                </div>
+
+                <div class="color-dots" id="statusColorDots">
+                    <button class="c-dot" data-color="#1e3a8a" style="background:#1e3a8a"></button>
+                    <button class="c-dot active" data-color="#c2410c" style="background:#c2410c"></button>
+                    <button class="c-dot" data-color="#581c87" style="background:#581c87"></button>
+                    <button class="c-dot" data-color="#0f766e" style="background:#0f766e"></button>
+                    <button class="c-dot" data-color="#1e293b" style="background:#1e293b"></button>
+                </div>
+
+                <div class="status-media-bar">
+                    <label class="status-media-chip" data-kind="image" for="statusImageInput">
+                        <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>صورة</span>
+                    </label>
+                    <input type="file" id="statusImageInput" accept="image/*" hidden>
+
+                    <label class="status-media-chip" data-kind="video" for="statusVideoInput">
+                        <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                        <span>فديو</span>
+                    </label>
+                    <input type="file" id="statusVideoInput" accept="video/*" hidden>
+
+                    <label class="status-media-chip" data-kind="audio" for="statusAudioInput">
+                        <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        <span>صوت</span>
+                    </label>
+                    <input type="file" id="statusAudioInput" accept="audio/*" hidden>
+
+                    <button type="button" class="mini-btn hidden" id="clearStatusMediaBtn">إزالة المرفق</button>
+                </div>
+                <div class="status-picked-label" id="statusImgName"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn-primary-wa" id="publishStatusBtn" data-i18n="publish">نشر الحالة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-viewer hidden" id="statusViewer">
+        <div class="sv-progress-bars" id="svProgressBars"></div>
+        <div class="sv-header">
+            <div class="sv-user">
+                <div class="avatar sm" id="svAvatar"></div>
+                <div>
+                    <strong id="svName">الاسم</strong>
+                    <small id="svTime">الآن</small>
+                </div>
+            </div>
+            <button class="circle-btn" id="closeStatusViewerBtn">✕</button>
+        </div>
+        <div class="sv-body" id="svBody" title="اضغط للانتقال للحالة التالية"></div>
+        <div class="sv-reshare-sheet hidden" id="svReshareSheet">
+            <div class="sv-reshare-head">
+                <strong>إعادة مشاركة الحالة</strong>
+                <button type="button" class="circle-btn sm" id="closeSvReshareBtn">✕</button>
+            </div>
+            <button type="button" class="sv-reshare-own-btn" id="svReshareToStatusBtn">✨ نشرها في حالتي (24 ساعة)</button>
+            <div class="sv-reshare-label">أو إرسالها إلى محادثة:</div>
+            <div class="sv-reshare-chats" id="svReshareChats"></div>
+        </div>
+        <div class="sv-bottom-bar" id="svBottomBar">
+            <div class="sv-reply-wrap" id="svReplyWrap">
+                <input type="text" id="svReplyInput" class="sv-reply-input" dir="auto" placeholder="رد على الحالة...">
+                <button type="button" class="sv-icon-btn sv-send-btn" id="svReplySendBtn" title="إرسال الرد">
+                    <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
+            <button type="button" class="sv-icon-btn" id="svReshareBtn" title="إعادة مشاركة">
+                <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <button type="button" class="sv-icon-btn sv-like-btn" id="svLikeBtn" title="أعجبني">
+                <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span class="sv-like-count" id="svLikeCount">0</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="lightbox hidden" id="imageLightbox">
+        <button class="circle-btn lb-close" id="closeLightboxBtn">✕</button>
+        <img id="lightboxImg" src="" alt="Preview">
+    </div>
+
+    <!-- Futuristic Glassmorphic Voice & Video Call Overlay -->
+    <div class="call-overlay hidden" id="callOverlay">
+        <div class="call-bg-glow"></div>
+        <audio id="remoteAudio" autoplay playsinline></audio>
+        <video id="remoteVideo" class="call-remote-video hidden" autoplay playsinline></video>
+        <video id="localVideo" class="call-local-video hidden" autoplay playsinline muted></video>
+
+        <div class="call-glass-card">
+            <div class="call-top-badge" id="callTypeBadge">
+                <span class="live-dot"></span>
+                <span id="callTypeLabel">مكالمة صوتية مشفّرة</span>
+            </div>
+
+            <div class="call-avatar-stage">
+                <div class="call-orbit orbit-1"></div>
+                <div class="call-orbit orbit-2"></div>
+                <div class="avatar xl call-avatar-core" id="callAvatar"></div>
+            </div>
+
+            <h2 class="call-peer-name" id="callPeerName">الاسم</h2>
+            <p class="call-status-text" id="callStatusText">جارٍ الاتصال...</p>
+            <div class="call-timer hidden" id="callTimer">00:00</div>
+
+            <!-- Incoming Call Actions (Accept / Reject) -->
+            <div class="call-controls hidden" id="callIncomingControls">
+                <div class="call-btn-wrap">
+                    <button class="call-btn reject" id="callRejectBtn" title="رفض المكالمة">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+                    </button>
+                    <span>رفض</span>
+                </div>
+                <div class="call-btn-wrap">
+                    <button class="call-btn accept" id="callAcceptBtn" title="رد على المكالمة">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </button>
+                    <span>رد</span>
+                </div>
+            </div>
+
+            <!-- Active / Outgoing Call Actions -->
+            <div class="call-controls" id="callActiveControls">
+                <div class="call-btn-wrap">
+                    <button class="call-btn glass" id="callMuteBtn" title="كتم الميكروفون">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    </button>
+                    <span>كتم</span>
+                </div>
+                <div class="call-btn-wrap">
+                    <button class="call-btn glass" id="callCamBtn" title="تشغيل/إيقاف الكاميرا">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    </button>
+                    <span>فيديو</span>
+                </div>
+                <div class="call-btn-wrap">
+                    <button class="call-btn end" id="callEndBtn" title="إنهاء المكالمة">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+                    </button>
+                    <span>إنهاء</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Message Context Menu (Right-click / Mobile Long-press) -->
+    <div id="msgContextBackdrop" class="ctx-backdrop hidden"></div>
+    <div id="msgContextMenu" class="msg-ctx-menu hidden" role="menu">
+        <div class="ctx-react-row" id="ctxReactRow"></div>
+        <div class="ctx-divider"></div>
+        <button class="ctx-item" data-ctx="reply">
+            <span class="ctx-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></span>
+            <span>رد على الرسالة</span>
+        </button>
+        <button class="ctx-item" data-ctx="copy" id="ctxCopyBtn">
+            <span class="ctx-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+            <span>نسخ النص</span>
+        </button>
+        <button class="ctx-item" data-ctx="forward">
+            <span class="ctx-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg></span>
+            <span>تحويل الرسالة</span>
+        </button>
+        <button class="ctx-item" data-ctx="edit" id="ctxEditBtn">
+            <span class="ctx-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+            <span>تعديل الرسالة</span>
+        </button>
+        <button class="ctx-item" data-ctx="star" id="ctxStarBtn">
+            <span class="ctx-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            <span id="ctxStarLabel">تمييز بنجمة</span>
+        </button>
+        <button class="ctx-item danger" data-ctx="delete" id="ctxDeleteBtn">
+            <span class="ctx-ico"><svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span>
+            <span>حذف للجميع</span>
+        </button>
+    </div>
+
+    <!-- Forward Message Modal -->
+    <div class="modal-backdrop hidden" id="forwardModal">
+        <div class="modal-box modal-wide">
+            <div class="modal-head">
+                <div>
+                    <h3>تحويل الرسالة إلى...</h3>
+                    <small class="modal-sub">اختر المحادثة التي تريد تحويل الرسالة إليها</small>
+                </div>
+                <button class="circle-btn sm close-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="user-search-results" id="forwardChatsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="./static/js/i18n.js"></script>
+    <script src="./static/js/sound.js"></script>
+    <script src="./static/js/state.js"></script>
+    <script src="./static/js/firebase_config.js"></script>
+    <script src="./static/js/backend_engine.js"></script>
+    <script src="./static/js/api.js"></script>
+    <script src="./static/js/cache.js"></script>
+    <script src="./static/js/bg_engine.js"></script>
+    <script src="./static/js/main.js"></script>
+</body>
+</html>
