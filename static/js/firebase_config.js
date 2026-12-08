@@ -8,4 +8,4 @@
 //    مثال: window.WASL_CLOUD_DB_URL = "https://wasl-chat-default-rtdb.firebaseio.com";
 // =====================================================================
 
-window.WASL_CLOUD_DB_URL = "";
+window.WASL_CLOUD_DB_URL = "https://yemenchat-ec7d3-default-rtdb.firebaseio.com/";
